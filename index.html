@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Apps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Hina Mincho', serif;
+        }
+
+        :root {
+            --black: rgb(43, 42, 42);
+            --red: #de4a4a;
+            --green: rgb(55, 118, 55);
+            --blue: rgb(92, 92, 238);
+            --yellow: rgb(242, 242, 40);
+            --orange: rgb(228, 165, 102);
+            --pink: rgb(223, 124, 167);
+            --purple: rgb(146, 79, 188);
+            --white: #fefdfd;
+            --gray: #cac9c9;
+            --indigo: rgb(71, 0, 122);
+            --progress-bar: linear-gradient(to right, var(--red), var(--blue))
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--black), var(--indigo), var(--purple), var(--blue), var(--pink), var(--red), var(--green), var(--yellow), var(--orange));
+            background-size: 500% 500%;
+            animation: gradientFlow 6s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+
+        }
+
+
+        .music-card {
+            background-color: rgba(255, 255, 255, 0.11);
+            width: 300px;
+            height: 500px;
+            backdrop-filter: blur(16px);
+        }
+
+        .header i {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .header i:hover {
+            transform: scale(1.2);
+            filter: brightness(120%);
+            transition: all 0.3s ease;
+        }
+
+        .img-area {
+            height: 256px;
+            width: 100%;
+            margin-top: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 6px 12px var(--black);
+            overflow: hidden;
+        }
+
+        .img-area img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .progress-area {
+            height: 6px;
+            width: 100%;
+            background: gray;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--progress-bar);
+            position: relative;
+            border-radius: inherit;
+
+        }
+
+        .sound-controls i:hover {
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .sound-controls i:active {
+            transform: scale(0.9);
+            filter: grayscale(15px);
+        }
+
+        .playpause {
+            height: 40px;
+            width: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .playpause:active {
+            transform: scale(0.9);
+        }
+
+        .playpause i {
+            font-size: 20px;
+            position: relative;
+        }
+
+        .playpause i:active {
+            transform: scale(0.8);
+            filter: grayscale(15px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="border rounded d-flex flex-column music-card shadow">
+        <div class="container">
+            <div class="header d-flex align-items-center mt-3">
+                <i class="bi bi-volume-up text-light me-auto "></i>
+                <h3 class="playingMusic text-light mx-auto fs-6">Music Player</h3>
+                <i class="bi bi-volume-down text-light ms-auto "></i>
+            </div>
+
+            <div class="img-area">
+                <img src="" alt="loading">
+            </div>
+
+            <div class="song-detail mb-2">
+                <p class="songname fs-5 text-light text-center m-0 fw-bold">Song Name</p>
+                <p class="artistname fs-6 text-light text-center m-0">Artist Name</p>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-bar">
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="sound-controls d-flex align-items-center mt-4 justify-content-between">
+                <i class="bi bi-arrow-repeat text-light " id="repeat"></i>
+                <i class="bi bi-skip-backward text-light" id="prev"></i>
+                <div class="playpause rounded-circle border border-light">
+                    <i class="bi bi-play-fill d-flex fs-3 play-pause"></i>
+                </div>
+                <i class="bi bi-skip-forward text-light" id="next"></i>
+                <i class="bi bi-music-note-list text-light" id="playlist"></i>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span class="current fs-6 text-light">0:00</span>
+                <span class="duration fs-6 text-light">3:40</span>
+            </div>
+            <audio id="main-audio" src=""></audio>
+        </div>
+
+    </div>
+</body>
+<script>
+    const defaultGradient = "linear-gradient(135deg, var(--black), var(--indigo), var(--purple), var(--blue), var(--pink), var(--red), var(--green), var(--yellow), var(--orange))";
+
+    const musicCard = document.querySelector(".music-card"),
+        musicImg = musicCard.querySelector(".img-area img"),
+        artistName = musicCard.querySelector(".artistname"),
+        songName = musicCard.querySelector(".songname"),
+        progressArea = musicCard.querySelector(".progress-area"),
+        progressBar = musicCard.querySelector(".progress-bar"),
+        playPauseBtn = musicCard.querySelector(".playpause"),
+        prevBtn = musicCard.querySelector("#prev"),
+        nextBtn = musicCard.querySelector("#next"),
+        repeatBtn = musicCard.querySelector("#repeat"),
+        playlistBtn = musicCard.querySelector("#playlist"),
+        currentEl = musicCard.querySelector(".current"),
+        durationEl = musicCard.querySelector(".duration"),
+        volumeUpBtn = musicCard.querySelector(".bi-volume-up"),
+        volumeDownBtn = musicCard.querySelector(".bi-volume-down");
+
+    const audio = document.querySelector("#main-audio");
+    const playList = [
+        {
+            name: "セレナーデ",
+            artist: "natori",
+            img: "serenade.png",
+            src: "song3.flac",
+            gradient: "linear-gradient(135deg, #0b0e27, #1a204d, #5d87e6, #a2b9f0, #cfd6e8, #e2e4f3)"
+        },
+        {
+            name: "Havana",
+            artist: "Camila Cabello",
+            img: "camila.png",
+            src: "song2.m4a",
+            gradient: "linear-gradient(135deg, #2c1e16 0%, #4d5334 20%, #a65d2e 45%, #d4a36a 70%, #e8d5b5 85%, #f4f1e6 100%)",
+        },
+        {
+            name: "竈門禰豆子のうた",
+            artist: "椎名豪 featuring 中川奈美",
+            img: "nezuko.jpg",
+            src: "song10.mp3",
+            gradient: "linear-gradient(135deg, #1a1a1c 0%, #4a3b42 25%, #b57e84 50%, #e8b4b8 75%, #f5dad2 90%, #ffffff 100%)",
+        },
+        {
+            name: "Lost In Paradise",
+            artist: "ALI ft.AKLO",
+            img: "lip.jpg",
+            src: "song4.mp3",
+            gradient: "linear-gradient(135deg, #000000 0%, #1a1a1a 20%, #333333 45%, #7f7f7f 70%, #cccccc 85%, #ffffff 100%)"
+        },
+        {
+            name: "The Abyss",
+            artist: "natori",
+            img: "serenade.png",
+            src: "song11.flac",
+            gradient: "linear-gradient(135deg, #0b0e27, #1a204d, #5d87e6, #a2b9f0, #cfd6e8, #e2e4f3)"
+        },
+        {
+            name: "アイドル",
+            artist: "YOASOBI",
+            img: "idol.png",
+            src: "song12.mp3",
+            gradient: "linear-gradient(135deg, #120b38 0%, #3a2482 25%, #9c1c8f 50%, #f03291 75%, #5ad9f1 90%, #f9faff 100%)",
+        },
+        {
+            name: "AIZO",
+            artist: "King Gnu",
+            img: "aizo.png",
+            src: "song14.m4a",
+            gradient: "linear-gradient(135deg, #050505 0%, #1a0505 25%, #8b0000 50%, #e60000 75%, #ff4d4d 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "ファタール",
+            artist: "GEMN, Tatsuya Kitani ",
+            img: "fatale.jpg",
+            src: "song15.mp3",
+            gradient: "linear-gradient(135deg, #ff0000 0%, #ff8c00 25%, #ffd700 50%, #00ff00 75%, #006400 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "かげくらべの唄",
+            artist: "Yuiko Ohara",
+            img: "kage.jpg",
+            src: "song13.mp3",
+            gradient: "linear-gradient(135deg, #020b24 0%, #102a5c 25%, #4682b4 50%, #7fffd4 75%, #00ced1 90%, #ffffff 100%)",
+
+        },
+        {
+            name: " いってらっしゃい",
+            artist: " Ai Higuchi ",
+            img: "itterasshai.jpg",
+            src: "song6.mp3",
+            gradient: "linear-gradient(135deg, #000000 0%, #333333 25%, #666666 50%, #999999 75%, #cccccc 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "シルエット",
+            artist: "KANA-BOON",
+            img: "time.jpg",
+            src: "song16.mp3",
+            gradient: "linear-gradient(135deg, #050a05 0%, #1a2a1a 25%, #2d4c2d 50%, #7d6b3d 75%, #bfa87a 90%, #fdfbf5 100%)",
+
+        },
+        {
+            name: "「僕は...」",
+            artist: "あたらよ",
+            img: "boku.jpg",
+            src: "song20.mp3",
+            gradient: "linear-gradient(135deg, #1c528a 0%, #3a79b5 35%, #ffffff 50%, #203a5e 65%, #081221 100%)",
+
+        },
+        {
+            name: "The Flame of Love",
+            artist: "ロクデナシ",
+            img: "tfol.jpg",
+            src: "song21.mp3",
+            gradient: "linear-gradient(135deg, #0a051a 0%, #2a0a4d 25%, #6a1b9a 50%, #a255d4 75%, #e0b0ff 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "HUGs",
+            artist: "Paledusk",
+            img: "hugs.jpg",
+            src: "song17.mp3",
+            gradient: "linear-gradient(135deg, #050505 0%, #3a0000 20%, #8b0000 45%, #e60000 70%, #ff4d4d 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "Vortex",
+            artist: "BaishaJAWS",
+            img: "vortex.jpg",
+            src: "song22.mp3",
+            gradient: "linear-gradient(135deg, #0f111a 0%, #2c3144 30%, #5e6b8c 55%, #a5b4d4 75%, #d1d9e9 90%, #ffffff 100%)",
+
+        },
+        {
+            name: "オレンジ",
+            artist: "7!!",
+            img: "orange.jpg",
+            src: "song5.mp3",
+            gradient: "linear-gradient(90deg, #f8a51b 0%, #ffe08a 35%, #ffffff 50%, #c4e0f9 65%, #7ab8e8 100%)",
+
+        },
+        {
+            name: "Diver",
+            artist: " NICO Touches the Walls",
+            img: "diver.jpg",
+            src: "song7.mp3",
+            gradient: "linear-gradient(120deg, #021a31 0%, #1e5a9a 30%, #a6d8f0 45%, #ffffff 50%, #0d2c4d 65%, #020810 100%)",
+
+        },
+        {
+            name: "Dance in the Game",
+            artist: "ZAQ",
+            img: "newdance.png",
+            src: "song19.flac",
+            gradient: "linear-gradient( 135deg, #f5df1b 0%, #e8c91a 12%, #d94fb6 28%, #b13fa5 42%, #7b2cbf 58%, #4c167a 72%,  #240046 88%,#090014 100%)",
+
+        },
+        {
+            name: "花になって",
+            artist: "ロクデナシ",
+            img: "channelU.jpg",
+            src: "song18.mp3",
+            gradient: "linear-gradient(135deg, #d9dde4 0%,#bcc7d4 22%,#7b8ea3 40%,#23395d 58%,#0d1b3d 76%,#050814 100%)",
+
+        },
+
+
+    ];
+    let musicIndex = 1;
+
+    window.addEventListener("load", () => {
+        loadMusic(musicIndex);
+    });
+    window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+            e.preventDefault();
+            const isMusicPaused = playPauseBtn.querySelector("i").classList.contains("bi-play-fill");
+            isMusicPaused ? playMusic() : pauseMusic();
+        }
+        if (e.code === "ArrowRight") {
+            e.preventDefault();
+            nextBtn.click();
+        }
+        if (e.code === "ArrowLeft") {
+            e.preventDefault();
+            prevBtn.click();
+        }
+        if (e.code === "ArrowUp") {
+            e.preventDefault();
+            volumeUp();
+        }
+        if (e.code === "ArrowDown") {
+            e.preventDefault();
+            volumeDown();
+        }
+    })
+    volumeDownBtn.addEventListener("click", volumeDown);
+    volumeUpBtn.addEventListener("click", volumeUp);
+
+    function volumeUp() {
+        audio.volume += 0.1;
+        if (audio.volume > 1) {
+            audio.volume = 1
+        }
+    }
+
+    function volumeDown() {
+        audio.volume -= 0.1;
+        if (audio.volume < 0) {
+            audio.volume = 0
+        }
+    }
+
+
+    function loadMusic(index) {
+        artistName.innerText = playList[index - 1].artist;
+        songName.innerText = playList[index - 1].name;
+        musicImg.src = `image/${playList[index - 1].img}`;
+        audio.src = `music/${playList[index - 1].src}`;
+
+        document.body.style.backgroundImage = defaultGradient;
+        progressBar.style.background = playList[index - 1].gradient;
+    }
+
+    function playMusic() {
+        audio.play();
+        playPauseBtn.querySelector("i").classList.replace("bi-play-fill", "bi-pause-fill");
+        document.body.style.backgroundImage = playList[musicIndex - 1].gradient;
+    }
+    function pauseMusic() {
+        audio.pause();
+        playPauseBtn.querySelector("i").classList.replace("bi-pause-fill", "bi-play-fill");
+        document.body.style.backgroundImage = defaultGradient;
+    }
+    playPauseBtn.addEventListener("click", () => {
+        const isMusicPaused = playPauseBtn.querySelector("i").classList.contains("bi-play-fill");
+        isMusicPaused ? playMusic() : pauseMusic();
+    })
+
+    prevBtn.addEventListener("click", () => {
+        musicIndex--;
+        if (musicIndex < 1) {
+            musicIndex = playList.length;
+        }
+        loadMusic(musicIndex);
+        playMusic();
+    })
+
+    nextBtn.addEventListener("click", () => {
+        musicIndex++;
+        if (musicIndex > playList.length) {
+            musicIndex = 1;
+        }
+        loadMusic(musicIndex);
+        playMusic();
+    });
+
+    audio.addEventListener("timeupdate", (e) => {
+        const currentTime = e.target.currentTime,
+            totalDuration = e.target.duration;
+
+        const percentage = (currentTime / totalDuration) * 100;
+        progressBar.style.width = `${percentage}%`;
+
+        if (audio.currentTime === totalDuration) {
+            nextBtn.click();
+        }
+        let currentMinutes = Math.floor(currentTime / 60);
+        let currentSeconds = Math.floor(currentTime % 60);
+
+        if (currentSeconds < 10) {
+            currentSeconds = "0" + currentSeconds;
+        }
+
+        currentEl.innerText = `${currentMinutes}:${currentSeconds}`;
+    })
+    repeatBtn.addEventListener("click", () => {
+        let getIcon = repeatBtn.classList.contains("bi-arrow-repeat");
+        if (getIcon) {
+            audio.loop = true;
+            repeatBtn.classList.replace("bi-arrow-repeat", "bi-repeat-1");
+            repeatBtn.style.color = "var(--red)";
+        } else {
+            repeatBtn.classList.replace("bi-repeat-1", "bi-arrow-repeat");
+            audio.loop = false;
+            repeatBtn.style.color = "white";
+        }
+    })
+    progressArea.addEventListener("click", (e) => {
+        let progressWidth = progressArea.clientWidth;
+        let clickedOffsetX = e.offsetX;
+        let songDuration = audio.duration;
+
+        audio.currentTime = (clickedOffsetX / progressWidth) * songDuration;
+        playMusic();
+    })
+
+    audio.addEventListener("loadedmetadata", () => {
+
+        let totalDuration = audio.duration;
+
+        let minutes = Math.floor(totalDuration / 60);
+        let seconds = Math.floor(totalDuration % 60);
+
+        if (seconds < 10) {
+            seconds = "0" + seconds;
+        }
+
+        durationEl.innerText = `${minutes}:${seconds}`;
+
+    });
+
+
+</script>
+
+
+</html>

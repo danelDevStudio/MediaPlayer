@@ -1,0 +1,89 @@
+:root {
+    --text-color: #2c3e50;
+    --font-family: 'Hina Mincho', serif;
+    --bg-color: #fff;
+    --btn-color: #3498db;
+    --list-color: #ecf0f1;
+}
+
+body {
+    background-color: var(--bg-color);
+}
+
+button {
+    background-color: var(--btn-color);
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #fff;
+    margin: 10px;
+}
+
+button:hover {
+    opacity: 0.9;
+    filter: brightness(1.2);
+    transform: translateY(-3px);
+    transition: all 0.3s ease;
+}
+
+button:active {
+    transform: scale(0.9);
+}
+
+input {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    margin: 10px;
+    outline: none;
+}
+
+li {
+    padding: 10px 20px;
+    margin: 10px;
+    width: 100px;
+    border-radius: 5px;
+    text-align: center;
+    background-color: var(--btn-color);
+    color: var(--list-color);
+}
+
+li:nth-child(2) {
+    filter: brightness(110%);
+}
+
+li:nth-child(3) {
+    filter: brightness(120%);
+}
+
+li:nth-child(4) {
+    filter: brightness(130%);
+}
+
+li:nth-child(5) {
+    filter: brightness(140%);
+}
+
+
+li:hover {
+    background-color: #bdc3c7;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    transform: translateX(10px);
+    border-radius: 10px;
+}
+
+li:first-child {
+    font-weight: bold;
+}
+
+li:nth-child(2) {
+    color: var(--text-color, rgb(255, 0, 0));
+}
+
+input:focus {
+    outline: none;
+    border: 2px dashed var(--btn-color);
+
+}
