@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <style>
+        * {
+            font-family: 'Hina mincho';
+        }
+
+        body {
+            background: linear-gradient(100deg, rgba(104, 121, 132, 1), rgba(80, 107, 109, 1), rgba(118, 122, 185, 1));
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .task-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 0;
+            margin-bottom: 5px;
+        }
+
+        .meta-info {
+            font-size: 0.8em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .AddT {
+            background: rgba(255, 255, 255, 0.247);
+            backdrop-filter: blur(16px);
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        #todoList {
+            max-height: 250px;
+            min-height: 0px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="container mb-5">
+        <h2 class="text-center fs-2 text-light mb-4">My to do List</h2>
+        <div class="d-flex align-items-center justify-content-center">
+            <input type="text" placeholder="Enter the task Name" id="taskInput"
+                class="px-4 py-2 rounded-pill me-3 AddT border text-light w-50" style="max-width: 400px;">
+            <button class="btn btn-success rounded-pill py-2 px-4" onclick="handleTaskSubmit()" id="addButton">Add
+                Task</button>
+        </div>
+    </header>
+
+    <!-- Section Basse : Organisation en 2 Colonnes -->
+    <main class="container">
+        <div class="row g-5">
+            <!-- Colonne Gauche : Liste des tâches (7/12 de l'espace) -->
+            <section class="col-md-7">
+                <h4 class="text-light mb-3 border-bottom pb-2">Tasks</h4>
+                <div id="todoList"></div>
+            </section>
+
+            <!-- Colonne Droite : Tableau Récapitulatif des Priorités (5/12 de l'espace) -->
+            <section class="col-md-5">
+                <div class="summary-card text-light">
+                    <h4 class="mb-4 text-center border-bottom pb-2">Priority Dashboard</h4>
+                    <div class="row text-center fw-bold">
+                        <div class="col-4 border-end">
+                            <span class="badge bg-danger mb-2 px-3">High</span>
+                            <div id="highCount" class="fs-3">0</div>
+                        </div>
+                        <div class="col-4 border-end">
+                            <span class="badge bg-warning text-dark mb-2 px-3">Medium</span>
+                            <div id="mediumCount" class="fs-3">0</div>
+                        </div>
+                        <div class="col-4">
+                            <span class="badge bg-info text-dark mb-2 px-3">Low</span>
+                            <div id="lowCount" class="fs-3">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Fenêtre Pop-up (Modal) pour le choix de la priorité -->
+    <div class="modal fade" id="priorityModal" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">Select Task Priority</h5>
+                </div>
+                <div class="modal-body text-center">
+                    <p>Choose a importance level for your task:</p>
+                    <div class="d-flex justify-content-center gap-3 my-3">
+                        <button class="btn btn-danger px-4" onclick="confirmTask('High')">High</button>
+                        <button class="btn btn-warning px-4 text-dark" onclick="confirmTask('Medium')">Medium</button>
+                        <button class="btn btn-info px-4 text-dark" onclick="confirmTask('Low')">Low</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Bootstrap indispensables pour le fonctionnement du Modal -->
+    <script src="https://jsdelivr.net"></script>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+        let temporaryTaskName = ""; // Variable pour stocker temporairement le nom en attente du choix du modal
+        let priorityModalInstance;
+
+        // Initialisation de l'instance du modal Bootstrap au chargement de la page
+        document.addEventListener("DOMContentLoaded", () => {
+            priorityModalInstance = new bootstrap.Modal(document.getElementById('priorityModal'));
+            saveAndRender();
+        });
+
+        // 1. Déclenché par le bouton "Add Task" : ouvre le modal si le nom est valide
+        function handleTaskSubmit() {
+            const input = document.getElementById('taskInput');
+            if (input.value.trim() === "") return;
+
+            temporaryTaskName = input.value.trim();
+            priorityModalInstance.show(); // Ouvre la pop-up
+        }
+
+        // 2. Déclenché par le clic sur un bouton du modal : crée définitivement la tâche
+        function confirmTask(priorityValue) {
+            const newTask = {
+                name: temporaryTaskName,
+                position: tasks.length + 1,
+                time: new Date().toLocaleString(),
+                priority: priorityValue // Ajout du choix de priorité
+            };
+
+            tasks.push(newTask);
+            priorityModalInstance.hide(); // Ferme la pop-up
+
+            // Nettoyage de l'interface
+            document.getElementById('taskInput').value = "";
+            temporaryTaskName = "";
+
+            saveAndRender();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('myTasks', JSON.stringify(tasks));
+
+            // Partie 1 : Rendu de la liste de tâches à gauche
+            const listDiv = document.getElementById('todoList');
+            listDiv.innerHTML = "";
+
+            // Variables de comptage pour le tableau de bord à droite
+            let high = 0, medium = 0, low = 0;
+
+            tasks.forEach((task, index) => {
+                // Incrémentation des compteurs selon la priorité rencontrée
+                if (task.priority === 'High') high++;
+                if (task.priority === 'Medium') medium++;
+                if (task.priority === 'Low') low++;
+
+                // Détermination de la couleur du badge Bootstrap
+                let badgeClass = "bg-info text-dark";
+                if (task.priority === 'High') badgeClass = "bg-danger";
+                if (task.priority === 'Medium') badgeClass = "bg-warning text-dark";
+
+                const taskDiv = document.createElement('div');
+                taskDiv.classList.add('task-item', 'row', 'align-items-center', 'w-100', 'mx-0');
+
+                taskDiv.innerHTML = `
+                    <!-- Col 1 : Position et Nom -->
+                    <div class="col-4 text-truncate">
+                        <strong class="text-light">#${task.position}: ${task.name}</strong>
+                    </div>
+                    
+                    <!-- Col 2 : Badge de priorité dynamique -->
+                    <div class="col-3 text-center">
+                        <span class="badge ${badgeClass} rounded-pill px-2 py-1 fs-6">${task.priority}</span>
+                    </div>
+
+                    <!-- Col 3 : Date abrégée -->
+                    <div class="col-3 lh-sm">
+                        <span class="meta-info d-block">Saved on:</span>
+                        <span class="meta-info d-block fw-bold">${task.time.split(',')[0]}</span>
+                    </div>
+                    
+                    <!-- Col 4 : Bouton de Suppression -->
+                    <div class="col-2 text-end">
+                        <button onclick="deleteTask(${index})" class="btn btn-danger rounded-circle py-1 px-2">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                `;
+                listDiv.appendChild(taskDiv);
+            });
+
+            // Partie 2 : Mise à jour du tableau de bord numérique à droite
+            document.getElementById('highCount').innerText = high;
+            document.getElementById('mediumCount').innerText = medium;
+            document.getElementById('lowCount').innerText = low;
+        }
+
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            tasks.forEach((t, i) => {
+                t.position = i + 1;
+            });
+            saveAndRender();
+        }
+
+        // Écouteur de touche Entrée sur le champ de saisie
+        window.addEventListener("keydown", (e) => {
+            if (e.key === 'Enter') {
+                handleTaskSubmit();
+            }
+        });
+    </script>
+</body>
+
+</html>
